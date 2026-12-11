@@ -1,13 +1,144 @@
+<%# Henter inn felles toppdel (<head> med CSS) fra partials/head.ejs %>
 <%- include("./partials/head.ejs") %>
 <body>
+    <%# Henter inn navigasjonsbaren fra partials/nav.ejs %>
     <%- include("./partials/nav.ejs") %>
 
+    <%# class="admin-side" styrer bredden og avstanden i CSS. id="innhold" er målet for "Hopp til innhold"-lenken %>
     <main id="innhold" class="admin-side">
         <h1>Admin</h1>
+        <%# admin kommer fra app.js (req.admin). <%= %> skriver ut e-posten og gjør teksten trygg %>
+        <p>Innlogget som <%= admin.email %></p>
 
-        <p><%- users[0].email %></p>
+        <%# Velger hvilken luke vi ser på. method="get" gjør at valget havner i adressen: /admin?dag=13 %>
+        <form class="dag-velger" action="/admin" method="get">
+            <label for="dag">Velg luke</label>
+            <select id="dag" name="dag">
+                <%# Løkke som lager 24 valg (Luke 1 til Luke 24) %>
+                <% for (let i = 1; i <= 24; i++) { %>
+                    <%# "selected" settes på lukenummeret vi ser på nå (dag kommer fra app.js) %>
+                    <option value="<%= i %>" <%= i === dag ? "selected" : "" %>>Luke <%= i %></option>
+                <% } %>
+            </select>
+            <button type="submit" class="admin-knapp klein">Vis</button>
+        </form>
 
-       
+        <%# Rutenett som legger panelene ved siden av hverandre (styres av CSS) %>
+        <div class="admin-rutenett">
+
+            <%# ===== Panel 1: Svar og vurdering ===== %>
+            <%# aria-labelledby kobler panelet til overskriften, så skjermlesere vet hva panelet heter %>
+            <section class="admin-panel bred" aria-labelledby="p-svar">
+                <h2 id="p-svar">Svar på luke <%= dag %> (<%= svar.length %>)</h2>
+                <%# spm er spørsmålet fra Questions.js. Admin får se riktig svar, elever får aldri se det %>
+                <p><strong>Spørsmål:</strong> <%= spm.question %></p>
+                <p><strong>Riktig svar:</strong> <%= spm.correct_answer %></p>
+
+                <%# Hvis ingen har svart, viser vi en melding. Ellers viser vi en tabell %>
+                <% if (svar.length === 0) { %>
+                    <p>Ingen har svart på denne luken ennå.</p>
+                <% } else { %>
+                    <%# tabell-ramme gjør at tabellen kan scrolles sidelengs på mobil %>
+                    <div class="tabell-ramme">
+                        <table>
+                            <%# caption er tittelen på tabellen for skjermlesere (skjult på skjermen) %>
+                            <caption class="skjult">Svar på luke <%= dag %></caption>
+                            <thead>
+                                <tr>
+                                    <%# scope="col" forteller at dette er kolonneoverskrifter %>
+                                    <th scope="col">Bruker</th>
+                                    <th scope="col">Svar</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Vurder</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <%# Løkke: lager én tabellrad for hvert svar. s er ett svar om gangen %>
+                                <% svar.forEach(function(s) { %>
+                                    <%# Henter e-posten. Er brukeren slettet, står det "(slettet bruker)" i stedet for å krasje %>
+                                    <% const epost = s.user ? s.user.email : "(slettet bruker)"; %>
+                                    <tr>
+                                        <td><%= epost %></td>
+                                        <td><%= s.svar %></td>
+                                        <td>
+                                            <%# Viser status med symbol og tekst, ikke bare farge %>
+                                            <% if (s.status === "riktig") { %>
+                                                <span class="status status-riktig">✓ Riktig</span>
+                                            <% } else if (s.status === "feil") { %>
+                                                <span class="status status-feil">✗ Feil</span>
+                                            <% } else { %>
+                                                <span class="status status-venter">… Venter</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <%# Skjema med to knapper. Sendes (post) til /admin/svar/ID/status i app.js %>
+                                            <form class="rad-knapper" action="/admin/svar/<%= s._id %>/status" method="post">
+                                                <%# Skjult felt som sender med hvilken luke vi er på, så vi kommer tilbake hit %>
+                                                <input type="hidden" name="dag" value="<%= dag %>">
+                                                <%# name="status" og value er det app.js leser som req.body.status %>
+                                                <%# aria-label forteller skjermlesere hvilket svar knappen gjelder %>
+                                                <button type="submit" name="status" value="riktig" class="admin-knapp klein ok"
+                                                        aria-label="Marker svaret fra <%= epost %> som riktig">✓ Riktig</button>
+                                                <button type="submit" name="status" value="feil" class="admin-knapp klein"
+                                                        aria-label="Marker svaret fra <%= epost %> som feil">✗ Feil</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+
+            <%# ===== Panel 2: Trekk vinner ===== %>
+            <section class="admin-panel" aria-labelledby="p-vinner">
+                <h2 id="p-vinner">Trekk vinner</h2>
+                <%# antallRiktige er regnet ut i app.js %>
+                <p>Svart riktig på luke <%= dag %>: <strong><%= antallRiktige %></strong></p>
+
+                <%# Er det trukket en vinner, vises den. Ellers står det "Ikke trukket ennå" %>
+                <% if (vinner) { %>
+                    <p class="vinner-boks">⭐ Vinner: <strong><%= vinner.user ? vinner.user.email : "(slettet bruker)" %></strong></p>
+                <% } else { %>
+                    <p>Vinner: <strong>Ikke trukket ennå</strong></p>
+                <% } %>
+
+                <%# Sendes til /admin/trekk i app.js. Finnes det en vinner, spør nettleseren om du vil trekke på nytt %>
+                <form action="/admin/trekk" method="post"
+                      <% if (vinner) { %>onsubmit="return confirm('Det er allerede trukket en vinner. Trekke på nytt?')"<% } %>>
+                    <input type="hidden" name="dag" value="<%= dag %>">
+                    <%# Knappen er avslått (disabled) hvis ingen har svart riktig, siden det ikke er noen å trekke blant %>
+                    <button type="submit" class="admin-knapp" <%= antallRiktige === 0 ? "disabled" : "" %>>
+                        <%= vinner ? "Trekk på nytt" : "Trekk vinner" %>
+                    </button>
+                </form>
+
+                <% if (antallRiktige === 0) { %>
+                    <p class="liten">Marker minst ett svar som riktig først.</p>
+                <% } %>
+            </section>
+
+            <%# ===== Panel 3: Brukere ===== %>
+            <section class="admin-panel" aria-labelledby="p-brukere">
+                <h2 id="p-brukere">Brukere</h2>
+
+                <% if (users.length === 0) { %>
+                    <p>Ingen brukere ennå.</p>
+                <% } else { %>
+                    <ul class="bruker-liste">
+                        <%# Vanlig for-løkke: users[0] er første bruker, users[1] andre, og så videre %>
+                        <% for (let i = 0; i < users.length; i++) { %>
+                            <li>
+                                <span><strong><%= users[i].email %></strong></span>
+                                <span><%= users[i].role %></span>
+                            </li>
+                        <% } %>
+                    </ul>
+                <% } %>
+            </section>
+
+        </div>
     </main>
 </body>
 </html>

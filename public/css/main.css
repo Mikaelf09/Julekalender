@@ -140,7 +140,7 @@ main {
 }
 
 
-/* ---------- Lukeside ---------- */
+/* Lukeside */
 .luke-side {
     max-width: 700px;
     margin: 0 auto;
@@ -251,7 +251,7 @@ main {
     }
 }
 
-/* ---------- Admin ---------- */
+/* Admin */
 .skjult {
     position: absolute;
     width: 1px;
@@ -393,6 +393,143 @@ main {
     border-color: #3d3d3d;
     background-color: #eeeeee;
 }
+
+
+/* Login-side */
+.login {
+    position: relative;
+    overflow: hidden;
+    width: calc(100% - 2rem);
+    max-width: 480px;
+    margin: 3rem auto;
+    padding: 2.5rem 1.75rem 2rem;
+    background-color: var(--grønn-mørk);
+    border: 3px solid var(--krem);
+    border-radius: 14px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+}
+
+
+.login::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: repeating-linear-gradient(45deg, var(--rød) 0 14px, var(--krem) 14px 28px);
+}
+
+.login h1 {
+    margin: 0 0 1rem;
+    font-size: 2.2rem;
+    color: var(--gull);
+    text-shadow: 2px 2px 0 var(--rød-mørk);
+}
+
+.login label {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: bold;
+}
+
+.login input {
+    width: 100%;
+    padding: .7rem .8rem;
+    font: inherit;
+    border: 3px solid var(--krem);
+    border-radius: 10px;
+    background-color: var(--krem);
+    color: #1f1a14;
+}
+
+.login input::placeholder {
+    color: #6b6558;
+}
+
+.login button {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: .75rem 1rem;
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--gull);
+    background-color: var(--rød);
+    border: 3px solid var(--krem);
+    border-radius: 10px;
+    text-shadow: 1px 1px 0 var(--rød-mørk);
+    cursor: pointer;
+}
+
+.login input:focus-visible,
+.login button:focus-visible {
+    outline: 4px solid var(--gull);
+    outline-offset: 3px;
+}
+
+/* Admin */
+.admin-panel.bred {
+    grid-column: 1 / -1;
+}
+
+.dag-velger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.dag-velger label {
+    font-weight: bold;
+}
+
+.dag-velger select {
+    padding: .45rem .6rem;
+    font: inherit;
+    border: 2px solid var(--krem);
+    border-radius: 8px;
+    background-color: var(--krem);
+    color: #1f1a14;
+}
+
+.dag-velger select:focus-visible {
+    outline: 4px solid var(--gull);
+    outline-offset: 3px;
+}
+
+.dag-velger .admin-knapp {
+    margin-top: 0;
+}
+
+.admin-knapp.klein {
+    margin: 0;
+    padding: .3rem .7rem;
+    font-size: .9rem;
+}
+
+.admin-knapp.ok {
+    background-color: #2e7d4f;
+}
+
+.rad-knapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+}
+
+.vinner-boks {
+    padding: .6rem .8rem;
+    background-color: var(--krem);
+    color: #1f1a14;
+    border: 3px solid var(--gull);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
 
 @media (max-width: 760px) {
     .admin-rutenett {

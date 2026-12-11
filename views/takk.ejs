@@ -1,0 +1,16 @@
+<%- include("./partials/head.ejs") %>
+<body>
+    <%- include("./partials/nav.ejs") %>
+
+    <main id="innhold" class="luke-side">
+        <% if (alleredeSvart) { %>
+            <h1>Du har allerede svart</h1>
+            <p>Du har allerede sendt inn et svar på luke <%= id %>.</p>
+        <% } else { %>
+            <h1>Takk for svaret!</h1>
+            <p>Svaret ditt på luke <%= id %> er sendt inn.</p>
+        <% } %>
+        <p><a href="/">← Tilbake til kalenderen</a></p>
+    </main>
+</body>
+</html>
